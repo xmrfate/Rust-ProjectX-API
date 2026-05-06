@@ -4,4 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-http = "1.4.0"
+reqwest = { version = "0.13.3", features = ["json"] }
+serde = { version = "1.0.228", features = ["serde_derive", "derive"] }
+tokio = { version = "1.52.2", features = ["full"] }
+
