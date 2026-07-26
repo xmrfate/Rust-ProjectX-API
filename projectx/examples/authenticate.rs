@@ -1,10 +1,35 @@
-use projectx::{Firm, ProjectX};
+use projectx::{Firm, ProjectXBuilder};
+extern crate dotenv;
 
-fn main() {
-    let mut projectx = ProjectX::new(Firm::TopstepX, "user1".into(), "api_key_1".into());
-    projectx.authenticate();
+#[tokio::main]
+async fn main() {
+    dotenv::dotenv().ok();
+    let api_username = dotenv::var("API_USERNAME").expect("API_USERNAME must be set in .env");
+    let api_key = dotenv::var("API_KEY").expect("API_KEY must be set in .env");
+    println!("API_USERNAME: {}", api_username);
+    println!("API_KEY: {}", api_key);
+    let mut projectx = ProjectXBuilder::new()
+        .firm(Firm::TopstepX)
+        .username(&api_username)
+        .api_key(&api_key)
+        .live(false)
+        .build();
+
+    match projectx.authenticate().await {
+        Ok(_) => println!("Authentication successful"),
+        Err(e) => {
+            eprintln!("Authentication failed: {:?}", e);
+            return;
+        }
+    }
+
     let last_authenticated = projectx.get_last_authenticated();
     println!("Last authenticated: {:?}", last_authenticated);
     let api_urls = projectx.get_api_urls();
     println!("API URLs: {:?}", api_urls);
+
+    match projectx.validate_session().await {
+        Ok(_) => println!("Session is valid: {}", projectx.session_is_valid()),
+        Err(e) => eprintln!("Failed to validate session: {:?}", e),
+    }
 }
